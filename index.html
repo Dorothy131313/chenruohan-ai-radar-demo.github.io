@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 行业动态监测平台</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    :root {
+      --text: #243248;
+      --muted: #68778d;
+      --accent: #4a90e2;
+      --accent-strong: #3c78c6;
+      --accent-soft: rgba(74, 144, 226, 0.12);
+      --line: rgba(113, 140, 175, 0.16);
+      --shadow: 0 18px 48px rgba(73, 100, 136, 0.1);
+      --max-width: 1240px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      line-height: 1.58;
+      background:
+        radial-gradient(circle at top left, rgba(74,144,226,.16), transparent 34%),
+        radial-gradient(circle at top right, rgba(185, 210, 243, .55), transparent 34%),
+        linear-gradient(180deg, #edf3fb 0%, #e8f0fa 45%, #f5f8fd 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1200;
+      opacity: .22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg transform='rotate(-24 210 130)'%3E%3Ctext x='26' y='138' fill='rgba(60,120,198,0.26)' font-family='Microsoft YaHei, PingFang SC, Segoe UI, Arial, sans-serif' font-size='26' font-weight='700'%3E%E9%99%88%E8%8B%A5%E6%B6%B5-%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 420px 260px;
+    }
+
+    .container-shell {
+      width: min(var(--max-width), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .top-strip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 24px rgba(73, 100, 136, 0.08);
+    }
+
+    .top-strip-inner {
+      width: min(var(--max-width), calc(100% - 32px));
+      margin: 0 auto;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent-strong);
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 1.04rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), #6ca7eb);
+      color: white;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(74,144,226,.18);
+    }
+
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: color .2s ease;
+    }
+
+    .nav-links a:hover { color: var(--accent-strong); }
+
+    .hero {
+      min-height: 74vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-top: 76px;
+      background:
+        linear-gradient(rgba(20, 42, 72, 0.46), rgba(20, 42, 72, 0.34)),
+        url("hzmb.jpg") no-repeat center center;
+      background-size: cover;
+      background-position: center 40%;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(19, 45, 80, 0.5), rgba(19, 45, 80, 0.14));
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: min(var(--max-width), calc(100% - 32px));
+      margin: 0 auto;
+      color: white;
+      padding: 42px 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: rgba(240, 247, 255, 0.92);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.95rem, 3.6vw, 2.9rem);
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      max-width: 600px;
+    }
+
+    .hero-subtitle {
+      margin: 16px 0 0;
+      max-width: 36rem;
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: rgba(245, 249, 255, 0.94);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      max-width: 860px;
+      margin-top: 26px;
+    }
+
+    .hero-stat {
+      padding: 16px 18px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.2);
+      backdrop-filter: blur(10px);
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-stat span {
+      font-size: 0.9rem;
+      color: rgba(245,249,255,.92);
+    }
+
+    .wide-section {
+      padding: 44px 0 42px;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .section-title {
+      margin: 0 0 28px;
+      color: var(--accent-strong);
+      font-weight: 800;
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .entry-row,
+    .footer-row {
+      display: grid;
+      gap: 24px;
+    }
+
+    .entry-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .footer-row { grid-template-columns: 1.2fr .9fr .9fr; }
+
+    .entry-item,
+    .footer-item {
+      min-height: 100%;
+    }
+
+    .entry-item {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(255,255,255,.84);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 48px rgba(73, 100, 136, 0.1);
+      border-radius: 28px;
+      padding: 38px 30px;
+      transition: transform .22s ease, box-shadow .22s ease;
+      text-align: center;
+    }
+
+    .entry-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 56px rgba(73, 100, 136, 0.14);
+    }
+
+    .entry-head {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 16px;
+      color: var(--accent-strong);
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .entry-icon {
+      width: 54px;
+      height: 54px;
+      color: var(--accent-strong);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(74,144,226,.08);
+      border-radius: 16px;
+      flex: 0 0 54px;
+    }
+
+    .entry-title {
+      margin: 0;
+      color: var(--accent-strong);
+      font-size: 1.16rem;
+      font-weight: 800;
+    }
+
+    .entry-text,
+    .footer-copy,
+    .footer-item li {
+      margin: 0;
+      color: #5d6c82;
+      font-size: 0.95rem;
+      line-height: 1.72;
+    }
+
+    .entry-item {
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+    }
+
+    .entry-item a {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      min-height: 100%;
+      width: 100%;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .entry-meta {
+      margin-top: 16px;
+      color: #405268;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .footer {
+      padding: 54px 0 28px;
+      margin-top: 24px;
+      border-top: 1px solid rgba(113, 140, 175, 0.22);
+      background:
+        linear-gradient(180deg, rgba(237,244,251,.98), rgba(228,238,249,.98));
+      box-shadow: inset 0 18px 34px rgba(74, 144, 226, 0.05);
+    }
+
+    .footer-logo {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), #2d7be0);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(74,144,226,.18);
+    }
+
+    .footer-item h5 {
+      color: var(--accent-strong);
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+
+    .footer-item ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .copyright {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 1100px) {
+      .entry-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-row,
+      .hero-stats { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .top-strip-inner,
+      .hero-inner,
+      .container-shell { width: min(var(--max-width), calc(100% - 18px)); }
+      .top-strip-inner {
+        min-height: 70px;
+        align-items: flex-start;
+        padding: 14px 0;
+      }
+      .nav-links {
+        width: 100%;
+        margin-left: 0;
+        gap: 10px 14px;
+      }
+      .hero {
+        min-height: 68vh;
+        padding-top: 98px;
+      }
+      .hero-title { font-size: 1.7rem; }
+      .hero-subtitle { font-size: 0.92rem; }
+      .entry-row { grid-template-columns: 1fr; }
+
+      .entry-item {
+        padding: 20px 18px;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-logo">AI</span>
+        AI 行业动态监测平台
+      </a>
+      <div class="nav-links">
+        <a href="./trends.html">趋势研判</a>
+        <a href="./api-workbench.html">API工作台</a>
+        <a href="./sources.html">来源中心</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">AI Industry Monitoring</div>
+      <h1 class="hero-title">AI 行业动态监测平台</h1>
+      <p class="hero-subtitle">聚合近 14 天行业动态，帮助投资研究、战略研究和 AI 产品团队更快完成趋势判断、API 观察与来源验证。</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong id="signalCount">0</strong>
+          <span>近14天动态</span>
+        </div>
+        <div class="hero-stat">
+          <strong id="companyCount">0</strong>
+          <span>覆盖公司</span>
+        </div>
+        <div class="hero-stat">
+          <strong id="confidenceAvg">0%</strong>
+          <span>平均置信度</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide-section">
+    <div class="container-shell">
+      <h2 class="section-title">核心入口</h2>
+      <div class="entry-row">
+        <div class="entry-item">
+          <a href="./trends.html">
+            <div class="entry-head">
+              <div class="entry-icon"><i class="fas fa-chart-line"></i></div>
+              <h3 class="entry-title">趋势研判</h3>
+            </div>
+            <p class="entry-text">查看近 14 天的数据事实、活跃公司、高频主题、趋势判断与角色建议。</p>
+            <div class="entry-meta">事实 + 判断 + 建议</div>
+          </a>
+        </div>
+        <div class="entry-item">
+          <a href="./api-workbench.html">
+            <div class="entry-head">
+              <div class="entry-icon"><i class="fas fa-code"></i></div>
+              <h3 class="entry-title">API 工作台</h3>
+            </div>
+            <p class="entry-text">聚焦 API、SDK、平台接入与开发者能力变化，并生成结构化总结。</p>
+            <div class="entry-meta">开发者相关动态</div>
+          </a>
+        </div>
+        <div class="entry-item">
+          <a href="./sources.html">
+            <div class="entry-head">
+              <div class="entry-icon"><i class="fas fa-shield-alt"></i></div>
+              <h3 class="entry-title">来源中心</h3>
+            </div>
+            <p class="entry-text">查看来源优先级、去重逻辑、抓取失败处理与国内外覆盖策略。</p>
+            <div class="entry-meta">质量治理页面</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container-shell">
+      <div class="footer-row">
+        <div class="footer-item">
+          <div class="footer-logo">AI</div>
+          <p class="footer-copy">AI Launch Radar 专注 AI 行业动态监测与研究支持，为战略、投研和产品团队提供更高效的信息入口。</p>
+        </div>
+        <div class="footer-item">
+          <h5>联系方式</h5>
+          <ul>
+            <li><i class="fas fa-phone me-2"></i> +86 755 8234 5678</li>
+            <li><i class="fas fa-envelope me-2"></i> contact@ailaunchradar.com</li>
+            <li><i class="fas fa-map-marker-alt me-2"></i> 深圳市南山区科苑路 88 号</li>
+          </ul>
+        </div>
+        <div class="footer-item">
+          <h5>办公信息</h5>
+          <ul>
+            <li>工作时间：周一至周五 09:30 - 18:30</li>
+            <li>服务范围：AI 行业监测与趋势分析</li>
+            <li>合作咨询：企业研究与产品战略支持</li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">&copy; 2026 AI Launch Radar. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const items = AIRadar.loadItems();
+      const snapshot = AIRadar.buildAnalysisSnapshot(items);
+      document.getElementById("signalCount").textContent = snapshot.total14d;
+      document.getElementById("companyCount").textContent = snapshot.companyCoverage;
+      document.getElementById("confidenceAvg").textContent = `${Math.round(snapshot.avgConfidence * 100)}%`;
+    });
+  </script>
+</body>
+</html>

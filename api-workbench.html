@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 行业动态监测平台 - 开发者生态情报台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="api-page">
+  <div class="topbar-wrap">
+    <header class="topbar glass">
+      <div class="brand">
+        <small>Developer Ecosystem Desk</small>
+        <strong>AI 行业动态监测平台</strong>
+      </div>
+      <nav class="nav">
+        <a href="./index.html">首页</a>
+        <a href="./trends.html">趋势研判</a>
+        <a class="active" href="./api-workbench.html">开发者生态情报台</a>
+        <a href="./sources.html">来源中心</a>
+      </nav>
+      <div class="actions">
+        <button class="btn-ghost" id="refreshBtn" type="button">刷新来源</button>
+      </div>
+    </header>
+  </div>
+
+  <div class="page-shell">
+    <section class="hero">
+      <article class="hero-panel">
+        <div class="eyebrow">DEVELOPER ECOSYSTEM INTELLIGENCE DESK</div>
+        <div class="hero-topline">
+          <div class="window-switch" id="windowSwitch">
+            <button class="window-chip" type="button" data-window="7">近7天</button>
+            <button class="window-chip active" type="button" data-window="14">近14天</button>
+            <button class="window-chip" type="button" data-window="30">近30天</button>
+          </div>
+        </div>
+        <h1>开发者生态情报台</h1>
+        <p class="hero-copy">聚焦 API、SDK、Agent、Tool Use、Workflow Integration 与 Enterprise 接入的近实时动态监测与竞品观察。这里不是资讯页，而是用来回答“最近市场在卷什么、哪些平台值得盯、哪些证据值得继续跟”的分析页。</p>
+
+        <div class="refresh-monitor">
+          <div class="refresh-head">
+            <div>
+              <h3>刷新机制展示区</h3>
+              <p>支持手动刷新、自动刷新模拟与缓存回退，用于体现高频更新、持续抓取与近实时追踪能力。</p>
+            </div>
+            <span class="status-pill ok" id="refreshStatusPill">已刷新</span>
+          </div>
+          <div class="refresh-grid">
+            <div class="mini-stat">
+              <small>最近刷新时间</small>
+              <strong id="lastRefreshText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>当前刷新状态</small>
+              <strong id="refreshStatusText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>刷新频次</small>
+              <strong id="refreshFrequencyText">每30分钟检查一次</strong>
+            </div>
+            <div class="mini-stat">
+              <small>下次刷新提示</small>
+              <strong id="nextRefreshText">距下次刷新还有 30:00</strong>
+            </div>
+          </div>
+          <div class="refresh-controls">
+            <label class="toggle">
+              <input id="autoRefreshToggle" type="checkbox" />
+              <span>自动刷新</span>
+            </label>
+            <label class="field inline-field">
+              <span>刷新频次</span>
+              <select id="frequencySelect">
+                <option value="10">每10分钟</option>
+                <option value="30" selected>每30分钟</option>
+                <option value="60">每60分钟</option>
+              </select>
+            </label>
+            <span class="monitor-note" id="refreshFallbackNote">若抓取失败，将自动回退到本地缓存示例数据。</span>
+          </div>
+        </div>
+
+        <div class="overview-grid" id="overviewGrid"></div>
+      </article>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>监测筛选</h2>
+          <p>支持按时间窗口、地区、动作类型与能力标签查看当前开发者生态动态。</p>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="field" style="flex: 1.4;">
+          <label for="searchInput">关键词</label>
+          <input id="searchInput" type="text" placeholder="搜索 API、SDK、Agent、Integration、Tool Use" />
+        </div>
+        <div class="field" style="flex: 1;">
+          <label for="regionFilter">地区</label>
+          <select id="regionFilter">
+            <option value="">全部地区</option>
+            <option value="海外">海外</option>
+            <option value="国内">国内</option>
+          </select>
+        </div>
+        <div class="field" style="flex: 1;">
+          <label for="eventFilter">动作类型</label>
+          <select id="eventFilter">
+            <option value="">全部动作</option>
+            <option value="功能更新">功能更新</option>
+            <option value="开发者能力">开发者能力</option>
+            <option value="模型发布">模型发布</option>
+            <option value="商业化">商业化</option>
+          </select>
+        </div>
+        <div class="field" style="flex: 1;">
+          <label for="tagFilter">能力标签</label>
+          <select id="tagFilter">
+            <option value="">全部标签</option>
+            <option value="Agent">Agent</option>
+            <option value="Coding">Coding</option>
+            <option value="Enterprise">Enterprise</option>
+            <option value="Search">Search</option>
+            <option value="Multimodal">Multimodal</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>开发者生态数据事实</h2>
+          <p>作用是让你在 30 秒内看清近期开发者生态竞争重点，快速判断最近市场在卷什么、哪些信号已经具备业务意义。</p>
+        </div>
+      </div>
+      <div class="fact-grid" id="factGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>平台能力分布</h2>
+          <p>作用是拆解近期平台能力活跃方向，判断竞争重点到底落在开发者入口、任务执行、企业接入，还是商业化包装上。</p>
+        </div>
+      </div>
+      <div class="capability-grid" id="capabilityGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>平台画像</h2>
+          <p>用于持续跟踪哪些平台最近更新最密集、主推方向最清晰、最值得纳入竞品观察清单。</p>
+        </div>
+      </div>
+      <div class="profile-grid" id="profileGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>平台对比表</h2>
+          <p>横向对比主要平台在 API / SDK、Agent、Tool Use、Workflow Integration、Enterprise 与商业化动作上的推进强度。</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="company-table">
+          <thead>
+            <tr>
+              <th>公司</th>
+              <th>API / SDK</th>
+              <th>Agent</th>
+              <th>Tool Use</th>
+              <th>Workflow Integration</th>
+              <th>Enterprise</th>
+              <th>商业化动作</th>
+              <th>平均置信度</th>
+              <th>最新更新时间</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>证据跟踪池</h2>
+          <p>这里不是普通新闻流，而是可支撑判断的证据库和持续跟踪池，用来筛选高价值信号、识别噪声、决定哪些内容值得继续追踪。</p>
+        </div>
+      </div>
+      <div class="evidence-grid" id="evidenceGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>跟踪建议</h2>
+          <p>结合当前窗口内的平台能力、证据密度与重复信号，输出更可执行的竞品观察建议。</p>
+        </div>
+      </div>
+      <div class="tracking-grid" id="trackingGrid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>AI 结构化速览（可选增强）</h2>
+          <p>不输入 API Key 也能完整浏览分析页；输入后可对当前筛选结果生成更细的结构化速览。</p>
+        </div>
+      </div>
+      <div class="grid api-summary-grid">
+        <article class="section-card bare-card">
+          <div class="field">
+            <label for="apiKeyInput">OpenAI API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="sk-..." />
+          </div>
+          <div class="mini-grid" style="margin-top: 14px;">
+            <div class="field">
+              <label for="modelInput">模型</label>
+              <input id="modelInput" type="text" value="gpt-4.1-mini" />
+            </div>
+            <div class="field">
+              <label for="temperatureInput">温度</label>
+              <input id="temperatureInput" type="number" min="0" max="1" step="0.1" value="0.3" />
+            </div>
+            <div class="field">
+              <label for="summaryCountInput">样本条数</label>
+              <input id="summaryCountInput" type="number" min="3" max="12" step="1" value="8" />
+            </div>
+          </div>
+          <div class="panel-actions" style="margin-top: 14px;">
+            <button class="btn" id="summaryBtn" type="button">生成 AI 结构化速览</button>
+          </div>
+        </article>
+        <aside class="summary-callout" id="aiSummaryBox">
+          <strong>本地默认速览</strong>
+          <div id="mockSummary" style="margin-top: 8px; white-space: pre-wrap;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div class="footer-card glass">
+        <div class="row">
+          <div class="col-md-5">
+            <div class="footer-logo">AI</div>
+            <p class="footer-copy">AI 行业动态监测平台聚焦开发者生态、平台能力和证据跟踪，服务产品、战略、投研与平台团队的动态监测需求。</p>
+          </div>
+          <div class="col-md-3">
+            <h5>联系信息</h5>
+            <ul>
+              <li>电话：+86 755 8234 5678</li>
+              <li>邮箱：contact@ailaunchradar.com</li>
+              <li>地址：深圳市南山区科技园科苑路 88 号</li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>监测说明</h5>
+            <ul>
+              <li>监测模式：高频更新 / 近实时追踪</li>
+              <li>刷新方式：手动刷新 + 自动刷新模拟</li>
+              <li>失败处理：抓取失败自动回退缓存示例数据</li>
+            </ul>
+          </div>
+        </div>
+        <div class="copyright">&copy; 2026 AI 行业动态监测平台. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    const esc = AIRadar.escapeHtml;
+    const els = {
+      searchInput: document.getElementById("searchInput"),
+      regionFilter: document.getElementById("regionFilter"),
+      eventFilter: document.getElementById("eventFilter"),
+      tagFilter: document.getElementById("tagFilter"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      windowSwitch: document.getElementById("windowSwitch"),
+      overviewGrid: document.getElementById("overviewGrid"),
+      factGrid: document.getElementById("factGrid"),
+      capabilityGrid: document.getElementById("capabilityGrid"),
+      profileGrid: document.getElementById("profileGrid"),
+      comparisonTableBody: document.getElementById("comparisonTableBody"),
+      evidenceGrid: document.getElementById("evidenceGrid"),
+      trackingGrid: document.getElementById("trackingGrid"),
+      autoRefreshToggle: document.getElementById("autoRefreshToggle"),
+      frequencySelect: document.getElementById("frequencySelect"),
+      lastRefreshText: document.getElementById("lastRefreshText"),
+      refreshStatusText: document.getElementById("refreshStatusText"),
+      refreshStatusPill: document.getElementById("refreshStatusPill"),
+      refreshFrequencyText: document.getElementById("refreshFrequencyText"),
+      nextRefreshText: document.getElementById("nextRefreshText"),
+      refreshFallbackNote: document.getElementById("refreshFallbackNote"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      modelInput: document.getElementById("modelInput"),
+      temperatureInput: document.getElementById("temperatureInput"),
+      summaryCountInput: document.getElementById("summaryCountInput"),
+      summaryBtn: document.getElementById("summaryBtn"),
+      aiSummaryBox: document.getElementById("aiSummaryBox"),
+      mockSummary: document.getElementById("mockSummary")
+    };
+
+    const state = {
+      items: AIRadar.loadItems(),
+      window: 14,
+      refreshing: false,
+      refreshStatus: "使用缓存",
+      autoRefresh: localStorage.getItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh") === "1",
+      frequency: Number(localStorage.getItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency") || 30)
+    };
+
+    els.apiKeyInput.value = localStorage.getItem(AIRadar.STORAGE_KEYS.apiKey) || "";
+    els.modelInput.value = localStorage.getItem(AIRadar.STORAGE_KEYS.model) || els.modelInput.value;
+    els.autoRefreshToggle.checked = state.autoRefresh;
+    els.frequencySelect.value = String(state.frequency);
+
+    function getFilters() {
+      return {
+        keyword: els.searchInput.value,
+        region: els.regionFilter.value,
+        eventType: els.eventFilter.value,
+        tag: els.tagFilter.value,
+        window: state.window
+      };
+    }
+
+    function getRefreshMeta() {
+      const lastRefresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      const statuses = AIRadar.loadStatuses();
+      const okCount = statuses.filter((item) => item.ok && item.count > 0).length;
+      const failCount = statuses.filter((item) => !item.ok).length;
+      if (state.refreshing) state.refreshStatus = "抓取中";
+      else if (!lastRefresh) state.refreshStatus = "使用缓存";
+      else if (okCount && failCount) state.refreshStatus = "部分来源失败";
+      else if (!okCount && statuses.length) state.refreshStatus = "使用缓存";
+      else state.refreshStatus = "已刷新";
+      return { lastRefresh, statuses, okCount, failCount };
+    }
+
+    function getStatusClass(status) {
+      if (status === "抓取中") return "warn";
+      if (status === "部分来源失败" || status === "使用缓存") return "warn";
+      return "ok";
+    }
+
+    function renderRefreshMonitor() {
+      const meta = getRefreshMeta();
+      const frequencyState = AIRadar.getRefreshFrequencyState(meta.lastRefresh, state.frequency, Date.now());
+      els.lastRefreshText.textContent = meta.lastRefresh ? AIRadar.formatDateTime(meta.lastRefresh) : "尚未刷新，当前使用本地缓存示例数据";
+      els.refreshStatusText.textContent = state.refreshStatus;
+      els.refreshStatusPill.textContent = state.refreshStatus;
+      els.refreshStatusPill.className = `status-pill ${getStatusClass(state.refreshStatus)}`;
+      els.refreshFrequencyText.textContent = frequencyState.label;
+      els.nextRefreshText.textContent = state.autoRefresh
+        ? `距下次刷新还有 ${frequencyState.countdown}`
+        : "自动刷新已关闭";
+      els.refreshFallbackNote.textContent = meta.failCount
+        ? `当前有 ${meta.failCount} 个来源抓取失败，已回退到本地缓存示例数据。`
+        : "支持手动刷新、自动刷新模拟与缓存回退。";
+    }
+
+    function renderOverview(snapshot) {
+      const meta = getRefreshMeta();
+      const cards = [
+        { label: "API 相关动态数", value: snapshot.sampleSize, note: `近 ${snapshot.windowDays} 天纳入监测样本` },
+        { label: "覆盖公司数", value: snapshot.companyCoverage, note: "判断平台竞争是否已形成跨公司重复推进" },
+        { label: "平均置信度", value: `${Math.round(snapshot.avgConfidence * 100)}%`, note: "判断当前结论建立在多大程度的高质量来源之上" },
+        { label: "最近刷新时间", value: meta.lastRefresh ? AIRadar.formatDateTime(meta.lastRefresh) : "缓存示例数据", note: "刷新来源后会同步更新" },
+        { label: "开发者信号占比", value: `${Math.round(snapshot.developerShare * 100)}%`, note: "回答开放接口与开发者入口是否正在成为主线" },
+        { label: "平台接入信号占比", value: `${Math.round(snapshot.integrationShare * 100)}%`, note: "回答企业接入与工作流嵌入是否正在增强" },
+        { label: "Agent 执行信号占比", value: `${Math.round(snapshot.agentShare * 100)}%`, note: "回答任务执行闭环与自动化能力是否正在升温" }
+      ];
+      els.overviewGrid.innerHTML = cards.map((item) => `
+        <div class="overview-card">
+          <small>${esc(item.label)}</small>
+          <div class="value">${esc(String(item.value))}</div>
+          <small>${esc(item.note)}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderFacts(snapshot) {
+      els.factGrid.innerHTML = snapshot.factCards.map((item) => `
+        <div class="fact-card">
+          <small>${esc(item.label)}</small>
+          <div class="value">${esc(item.value)}</div>
+          <small>${esc(item.note)}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderCapabilities(snapshot) {
+      els.capabilityGrid.innerHTML = snapshot.capabilityDistribution.map((item) => `
+        <article class="theme-card compact-card">
+          <div class="card-topline">
+            <h3>${esc(item.direction)}</h3>
+            <span class="tag">${item.count} 条动态</span>
+          </div>
+          <div class="theme-meta">
+            <div class="meta-block"><span>平均置信度</span><strong>${Math.round(item.avgConfidence * 100)}%</strong></div>
+            <div class="meta-block"><span>涉及公司数</span><strong>${item.companyCount}</strong></div>
+            <div class="meta-block"><span>近7天重复出现</span><strong>${item.recent7Hits}</strong></div>
+            <div class="meta-block"><span>监测判断</span><strong>${item.avgConfidence >= 0.84 ? "持续强化" : item.avgConfidence >= 0.74 ? "初步升温" : "低频观察"}</strong></div>
+          </div>
+          <div class="role-copy">${esc(item.interpretation)}</div>
+        </article>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无可展示的平台能力样本。</div>`;
+    }
+
+    function renderProfiles(snapshot) {
+      els.profileGrid.innerHTML = snapshot.platformProfiles.map((item) => `
+        <article class="profile-card">
+          <div class="card-topline">
+            <h3>${esc(item.company)}</h3>
+            <span class="tag">${item.count} 条动态</span>
+          </div>
+          <div class="profile-meta">
+            <div><span>主推能力方向</span><strong>${esc(item.topDirection)}</strong></div>
+            <div><span>高频动作类型</span><strong>${esc(item.topAction)}</strong></div>
+            <div><span>平均置信度</span><strong>${Math.round(item.avgConfidence * 100)}%</strong></div>
+            <div><span>最近更新时间</span><strong>${esc(AIRadar.formatDateTime(item.latestUpdate))}</strong></div>
+          </div>
+          <p class="profile-note">${esc(item.interpretation)}</p>
+        </article>
+      `).join("") || `<div class="empty-state">当前窗口内暂无足够的平台画像样本。</div>`;
+    }
+
+    function renderComparison(snapshot) {
+      els.comparisonTableBody.innerHTML = snapshot.comparisonRows.map((row) => `
+        <tr>
+          <td><div class="company-name">${esc(row.company)}</div></td>
+          <td>${row["API / SDK"] || "—"}</td>
+          <td>${row.Agent || "—"}</td>
+          <td>${row["Tool Use / Computer Use"] || "—"}</td>
+          <td>${row["Workflow Integration"] || "—"}</td>
+          <td>${row.Enterprise || "—"}</td>
+          <td>${row["商业化动作"] || "—"}</td>
+          <td>${Math.round(row.avgConfidence * 100)}%</td>
+          <td>${esc(AIRadar.formatDateTime(row.latestUpdate))}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="9" class="muted">当前筛选条件下暂无可对比的平台样本。</td></tr>`;
+    }
+
+    function renderEvidence(snapshot) {
+      els.evidenceGrid.innerHTML = snapshot.evidenceCards.map((item) => `
+        <article class="evidence-card tracking-card">
+          <div class="card-topline">
+            <h3>${esc(item.title)}</h3>
+            <span class="tag ${item.isLatest ? "tag-highlight" : ""}">${esc(item.freshness)}</span>
+          </div>
+          <div class="chips">
+            <span class="tag">${esc(item.company)}</span>
+            <span class="tag">${esc(item.sourceType)}</span>
+            <span class="tag">${esc(item.capability)}</span>
+            ${item.shouldTrack ? `<span class="tag tag-highlight">建议持续跟踪</span>` : `<span class="tag">建议继续观察</span>`}
+          </div>
+          <div class="role-copy"><strong>关联判断：</strong>${esc(item.judgement)}</div>
+          <div class="evidence-meta">
+            <div class="meta-block"><span>来源置信度</span><strong>${Math.round(item.confidence * 100)}%</strong></div>
+            <div class="meta-block"><span>近7天同类信号</span><strong>${item.recent7Hits}</strong></div>
+            <div class="meta-block"><span>涉及公司数</span><strong>${item.companyCount}</strong></div>
+            <div class="meta-block"><span>国内 / 海外分布</span><strong>${item.domesticCount} / ${item.overseasCount}</strong></div>
+            <div class="meta-block"><span>发布时间</span><strong>${esc(AIRadar.formatDateTime(item.publishTime))}</strong></div>
+            <div class="meta-block"><span>抓取时间</span><strong>${esc(AIRadar.formatDateTime(item.crawlTime))}</strong></div>
+          </div>
+          <div class="evidence-links">
+            <a href="${esc(item.link)}" target="_blank" rel="noreferrer">打开原始来源</a>
+          </div>
+        </article>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无可跟踪证据。</div>`;
+    }
+
+    function renderTracking(snapshot) {
+      els.trackingGrid.innerHTML = snapshot.trackingSuggestions.map((item) => `
+        <article class="role-card">
+          <h3>${esc(item.title)}</h3>
+          <div class="role-copy">${esc(item.body)}</div>
+          <div class="meta-copy" style="margin-top: 10px;">${esc(item.note)}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderMockSummary(snapshot) {
+      const topCompanies = snapshot.platformProfiles.slice(0, 3).map((item) => item.company).join("、") || "暂无";
+      const topCapabilities = snapshot.capabilityDistribution.slice(0, 3).map((item) => item.direction).join("、") || "暂无";
+      els.mockSummary.textContent =
+`1. 监测概览：近 ${snapshot.windowDays} 天纳入 ${snapshot.sampleSize} 条 API 相关动态，覆盖 ${snapshot.companyCoverage} 家公司，平均置信度 ${Math.round(snapshot.avgConfidence * 100)}%。
+
+2. 能力热点：当前最活跃的能力方向集中在 ${topCapabilities}，说明竞争重点落在开发者入口、执行闭环和平台接入，而不只是单点模型展示。
+
+3. 平台观察：当前值得优先跟踪的平台包括 ${topCompanies}，建议持续观察其 API 发布、平台接入与 Agent 能力更新的重复频率。`;
+    }
+
+    function render() {
+      const snapshot = AIRadar.buildApiWorkbenchSnapshot(state.items, getFilters());
+      renderRefreshMonitor();
+      renderOverview(snapshot);
+      renderFacts(snapshot);
+      renderCapabilities(snapshot);
+      renderProfiles(snapshot);
+      renderComparison(snapshot);
+      renderEvidence(snapshot);
+      renderTracking(snapshot);
+      renderMockSummary(snapshot);
+    }
+
+    function syncWindowChips() {
+      els.windowSwitch.querySelectorAll(".window-chip").forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.window) === state.window);
+      });
+    }
+
+    function setBusy(button, busy, text) {
+      button.disabled = busy;
+      button.textContent = text;
+      button.style.opacity = busy ? ".72" : "1";
+    }
+
+    async function runRefresh(trigger = "manual") {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      renderRefreshMonitor();
+      setBusy(els.refreshBtn, true, trigger === "auto" ? "自动刷新中..." : "刷新中...");
+      try {
+        const result = await AIRadar.refreshApiWorkbenchSources();
+        state.items = result.items;
+      } finally {
+        state.refreshing = false;
+        setBusy(els.refreshBtn, false, "刷新来源");
+        render();
+      }
+    }
+
+    function persistRefreshSettings() {
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh", state.autoRefresh ? "1" : "0");
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency", String(state.frequency));
+    }
+
+    [els.searchInput, els.regionFilter, els.eventFilter, els.tagFilter].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    els.windowSwitch.addEventListener("click", (event) => {
+      const button = event.target.closest(".window-chip");
+      if (!button) return;
+      state.window = Number(button.dataset.window);
+      syncWindowChips();
+      render();
+    });
+
+    els.refreshBtn.addEventListener("click", () => runRefresh("manual"));
+
+    els.autoRefreshToggle.addEventListener("change", () => {
+      state.autoRefresh = els.autoRefreshToggle.checked;
+      persistRefreshSettings();
+      renderRefreshMonitor();
+    });
+
+    els.frequencySelect.addEventListener("change", () => {
+      state.frequency = Number(els.frequencySelect.value || 30);
+      persistRefreshSettings();
+      renderRefreshMonitor();
+    });
+
+    els.summaryBtn.addEventListener("click", async () => {
+      setBusy(els.summaryBtn, true, "生成中...");
+      els.aiSummaryBox.innerHTML = "<strong>正在生成</strong><div style='margin-top:8px;'>正在调用 OpenAI Responses API，请稍候。</div>";
+      try {
+        const output = await AIRadar.generateOpenAISummary({
+          apiKey: els.apiKeyInput.value,
+          model: els.modelInput.value,
+          temperature: els.temperatureInput.value,
+          count: els.summaryCountInput.value,
+          items: AIRadar.getFilteredApiSignalsByWindow(state.items, getFilters())
+        });
+        els.aiSummaryBox.innerHTML = `<strong>AI 结构化速览</strong><div style="margin-top:8px; white-space:pre-wrap;">${AIRadar.escapeHtml(output)}</div>`;
+      } catch (error) {
+        renderMockSummary(AIRadar.buildApiWorkbenchSnapshot(state.items, getFilters()));
+        els.aiSummaryBox.innerHTML = `<strong>生成失败</strong><div style="margin-top:8px;">${AIRadar.escapeHtml(error.message)}</div><div style="margin-top:10px; white-space:pre-wrap;">${AIRadar.escapeHtml(els.mockSummary.textContent)}</div>`;
+      } finally {
+        setBusy(els.summaryBtn, false, "生成 AI 结构化速览");
+      }
+    });
+
+    syncWindowChips();
+    render();
+
+    setInterval(() => {
+      renderRefreshMonitor();
+      const refresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      if (state.autoRefresh && AIRadar.simulateAutoRefresh(refresh, state.frequency, Date.now())) {
+        runRefresh("auto");
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

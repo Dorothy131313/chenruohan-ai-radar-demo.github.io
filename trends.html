@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 行业动态监测平台 - 趋势研判</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="trend-page">
+  <div class="topbar-wrap">
+    <header class="topbar glass">
+      <div class="brand">
+        <small>Trend Intelligence</small>
+        <strong>AI 行业动态监测平台</strong>
+      </div>
+      <nav class="nav">
+        <a href="./index.html">首页</a>
+        <a class="active" href="./trends.html">趋势研判</a>
+        <a href="./api-workbench.html">开发者生态情报台</a>
+        <a href="./sources.html">来源中心</a>
+      </nav>
+      <div class="actions">
+        <button class="btn-ghost" id="refreshBtn" type="button">刷新来源</button>
+      </div>
+    </header>
+  </div>
+
+  <div class="page-shell">
+    <section class="hero">
+      <article class="hero-panel">
+        <div class="eyebrow">TREND DECISION SUPPORT</div>
+        <div class="window-switch" id="windowSwitch">
+          <button class="window-chip" type="button" data-window="7">近7天</button>
+          <button class="window-chip active" type="button" data-window="14">近14天</button>
+          <button class="window-chip" type="button" data-window="30">近30天</button>
+        </div>
+        <h1>趋势研判</h1>
+        <p class="hero-copy">从数据事实、证据支持和置信度出发，形成适合 AI 产品、战略、投研与平台负责人的结构化趋势判断。</p>
+
+        <div class="refresh-monitor">
+          <div class="refresh-head">
+            <div>
+              <h3>刷新机制展示区</h3>
+              <p>趋势研判页支持高频更新、近实时追踪、自动刷新模拟与缓存回退，用于体现持续抓取的产品感。</p>
+            </div>
+            <span class="status-pill ok" id="refreshStatusPill">已刷新</span>
+          </div>
+          <div class="refresh-grid">
+            <div class="mini-stat">
+              <small>最近刷新时间</small>
+              <strong id="lastRefreshText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>当前刷新状态</small>
+              <strong id="refreshStatusText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>刷新频次</small>
+              <strong id="refreshFrequencyText">每 30 分钟检查一次</strong>
+            </div>
+            <div class="mini-stat">
+              <small>下次刷新提示</small>
+              <strong id="nextRefreshText">距下次刷新还有 30:00</strong>
+            </div>
+          </div>
+          <div class="refresh-controls">
+            <label class="toggle">
+              <input id="autoRefreshToggle" type="checkbox" />
+              <span>自动刷新</span>
+            </label>
+            <label class="field inline-field">
+              <span>刷新频次</span>
+              <select id="frequencySelect">
+                <option value="10">每 10 分钟</option>
+                <option value="30" selected>每 30 分钟</option>
+                <option value="60">每 60 分钟</option>
+              </select>
+            </label>
+            <span class="monitor-note" id="refreshFallbackNote">支持手动刷新、自动刷新模拟与缓存回退。</span>
+          </div>
+        </div>
+
+        <div class="summary-callout">
+          <strong>核心判断</strong>
+          <p id="coreJudgement" class="migration-note" style="margin-top:10px;"></p>
+          <div class="confidence-inline" id="judgementConfidence"></div>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+      </article>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>筛选栏目</h2>
+          <p>支持按时间窗口、地区、动作类型与主题标签调整判断口径。</p>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="field" style="flex:1.4;">
+          <label for="searchInput">关键词</label>
+          <input id="searchInput" type="text" placeholder="搜索公司、产品、摘要、标签" />
+        </div>
+        <div class="field" style="flex:1;">
+          <label for="regionFilter">地区</label>
+          <select id="regionFilter">
+            <option value="">全部地区</option>
+            <option value="海外">海外</option>
+            <option value="国内">国内</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;">
+          <label for="eventFilter">动态类型</label>
+          <select id="eventFilter">
+            <option value="">全部类型</option>
+            <option value="功能更新">功能更新</option>
+            <option value="开发者能力">开发者能力</option>
+            <option value="模型发布">模型发布</option>
+            <option value="新品发布">新品发布</option>
+            <option value="商业化">商业化</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;">
+          <label for="tagFilter">主题标签</label>
+          <select id="tagFilter">
+            <option value="">全部标签</option>
+            <option value="Agent">Agent</option>
+            <option value="Coding">Coding</option>
+            <option value="Search">Search</option>
+            <option value="Multimodal">Multimodal</option>
+            <option value="Enterprise">Enterprise</option>
+            <option value="Video">Video</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-divider">
+        <div>
+          <h2>数据事实</h2>
+          <p>只保留对业务判断有价值的事实切面，不再展示低价值抓取量指标。</p>
+        </div>
+      </div>
+      <div class="fact-grid" id="factGrid"></div>
+    </section>
+
+    <div class="analysis-stack">
+      <section class="section-card">
+        <div class="section-divider">
+          <div>
+            <h2>主题迁移</h2>
+            <p>查看主题收敛方向、涉及公司、地区分布与近7天重复出现情况。</p>
+          </div>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div class="summary-callout" id="migrationJudgement"></div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-divider">
+          <div>
+            <h2>公司动作模式</h2>
+            <p>不只看谁出现得多，更看其高频动作、高频主题和战略指向。</p>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table class="company-table">
+            <thead>
+              <tr>
+                <th>公司</th>
+                <th>动态次数</th>
+                <th>高频动作</th>
+                <th>高频主题</th>
+                <th>平均置信度</th>
+                <th>战略解读</th>
+              </tr>
+            </thead>
+            <tbody id="companyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-divider">
+          <div>
+            <h2>动作结构拆解</h2>
+            <p>判断近期竞争更多是产品迭代、平台接入，还是模型发布与商业化动作。</p>
+          </div>
+        </div>
+        <div class="action-stack" id="actionBreakdown"></div>
+        <div class="summary-callout" id="actionSummary"></div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-divider">
+          <div>
+            <h2>证据来源</h2>
+            <p>每个判断都由来源数量、公司覆盖、地区分布、近7天重复出现与平均置信度共同支撑。</p>
+          </div>
+        </div>
+        <div class="evidence-grid" id="evidenceGrid"></div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-divider">
+          <div>
+            <h2>分角色建议</h2>
+            <p>围绕产品、战略、投研和开发者生态四类角色输出关注重点与行动建议。</p>
+          </div>
+        </div>
+        <div class="role-grid" id="roleGrid"></div>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <div class="footer-card glass">
+        <div class="row">
+          <div class="col-md-5">
+            <div class="footer-logo">AI</div>
+            <p class="footer-copy">AI 行业动态监测平台专注 AI 行业动态监测与研究支持，为战略、投研和产品团队提供更高效的信息入口。</p>
+          </div>
+          <div class="col-md-3">
+            <h5>联系方式</h5>
+            <ul>
+              <li>+86 755 8234 5678</li>
+              <li>contact@ailaunchradar.com</li>
+              <li>深圳市南山区科技路 88 号</li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>办公信息</h5>
+            <ul>
+              <li>工作时间：周一至周五 09:30 - 18:30</li>
+              <li>服务范围：AI 行业监测与趋势分析</li>
+              <li>合作咨询：企业研究与产品战略支持</li>
+            </ul>
+          </div>
+        </div>
+        <div class="copyright">&copy; 2026 AI 行业动态监测平台. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    const esc = AIRadar.escapeHtml;
+    const els = {
+      searchInput: document.getElementById("searchInput"),
+      regionFilter: document.getElementById("regionFilter"),
+      eventFilter: document.getElementById("eventFilter"),
+      tagFilter: document.getElementById("tagFilter"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      windowSwitch: document.getElementById("windowSwitch"),
+      coreJudgement: document.getElementById("coreJudgement"),
+      judgementConfidence: document.getElementById("judgementConfidence"),
+      overviewGrid: document.getElementById("overviewGrid"),
+      factGrid: document.getElementById("factGrid"),
+      themeGrid: document.getElementById("themeGrid"),
+      migrationJudgement: document.getElementById("migrationJudgement"),
+      companyTableBody: document.getElementById("companyTableBody"),
+      actionBreakdown: document.getElementById("actionBreakdown"),
+      actionSummary: document.getElementById("actionSummary"),
+      evidenceGrid: document.getElementById("evidenceGrid"),
+      roleGrid: document.getElementById("roleGrid"),
+      refreshStatusPill: document.getElementById("refreshStatusPill"),
+      lastRefreshText: document.getElementById("lastRefreshText"),
+      refreshStatusText: document.getElementById("refreshStatusText"),
+      refreshFrequencyText: document.getElementById("refreshFrequencyText"),
+      nextRefreshText: document.getElementById("nextRefreshText"),
+      autoRefreshToggle: document.getElementById("autoRefreshToggle"),
+      frequencySelect: document.getElementById("frequencySelect"),
+      refreshFallbackNote: document.getElementById("refreshFallbackNote")
+    };
+
+    const state = {
+      items: AIRadar.loadItems(),
+      window: 14,
+      refreshing: false,
+      refreshStatus: "使用缓存",
+      autoRefresh: localStorage.getItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh") === "1",
+      frequency: Number(localStorage.getItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency") || 30)
+    };
+
+    els.autoRefreshToggle.checked = state.autoRefresh;
+    els.frequencySelect.value = String(state.frequency);
+
+    function getFilters() {
+      return {
+        keyword: els.searchInput.value,
+        region: els.regionFilter.value,
+        eventType: els.eventFilter.value,
+        tag: els.tagFilter.value,
+        window: state.window
+      };
+    }
+
+    function getRefreshMeta() {
+      const lastRefresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      const statuses = AIRadar.loadStatuses();
+      const okCount = statuses.filter((item) => item.ok && item.count > 0).length;
+      const failCount = statuses.filter((item) => !item.ok).length;
+      if (state.refreshing) state.refreshStatus = "抓取中";
+      else if (!lastRefresh) state.refreshStatus = "使用缓存";
+      else if (okCount && failCount) state.refreshStatus = "部分来源失败";
+      else if (!okCount && statuses.length) state.refreshStatus = "使用缓存";
+      else state.refreshStatus = "已刷新";
+      return { lastRefresh, failCount };
+    }
+
+    function getStatusClass(status) {
+      return status === "已刷新" ? "ok" : status === "抓取中" ? "warn" : "warn";
+    }
+
+    function renderRefreshMonitor() {
+      const meta = getRefreshMeta();
+      const frequencyState = AIRadar.getRefreshFrequencyState(meta.lastRefresh, state.frequency, Date.now());
+      els.lastRefreshText.textContent = meta.lastRefresh ? AIRadar.formatDateTime(meta.lastRefresh) : "尚未刷新，当前使用本地缓存";
+      els.refreshStatusText.textContent = state.refreshStatus;
+      els.refreshStatusPill.textContent = state.refreshStatus;
+      els.refreshStatusPill.className = `status-pill ${getStatusClass(state.refreshStatus)}`;
+      els.refreshFrequencyText.textContent = frequencyState.label;
+      els.nextRefreshText.textContent = state.autoRefresh ? `距下次刷新还有 ${frequencyState.countdown}` : "自动刷新已关闭";
+      els.refreshFallbackNote.textContent = meta.failCount
+        ? `当前有 ${meta.failCount} 个来源抓取失败，系统已回退到本地缓存示例数据。`
+        : "支持手动刷新、自动刷新模拟与缓存回退。";
+    }
+
+    function renderOverview(snapshot, refresh) {
+      els.coreJudgement.textContent = snapshot.coreJudgement;
+      const refreshText = refresh ? `数据最近刷新 ${AIRadar.formatDateTime(refresh)}` : "当前使用本地默认数据";
+      const viewText = `当前查看 ${AIRadar.formatDateTime(new Date().toISOString())}`;
+      els.judgementConfidence.textContent = `${refreshText} · ${viewText} · 平均置信度 ${Math.round(snapshot.avgConfidence * 100)}%`;
+      const cards = [
+        { label: "样本规模", value: snapshot.sampleSize, note: `近 ${snapshot.windowDays} 天纳入分析` },
+        { label: "覆盖公司数", value: snapshot.companyCoverage, note: "用于判断是否形成跨公司共识" },
+        { label: "国内 / 海外分布", value: `${snapshot.domesticCount} / ${snapshot.overseasCount}`, note: "观察主题是否跨区域同步" },
+        { label: "平均置信度", value: `${Math.round(snapshot.avgConfidence * 100)}%`, note: "同步用于判断文案强弱" }
+      ];
+      els.overviewGrid.innerHTML = cards.map((item) => `
+        <div class="overview-card">
+          <small>${esc(item.label)}</small>
+          <div class="value">${esc(String(item.value))}</div>
+          <small>${esc(item.note)}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderFacts(snapshot) {
+      els.factGrid.innerHTML = (snapshot.keyFacts || []).map((item) => `
+        <div class="fact-card">
+          <small>${esc(item.label)}</small>
+          <div class="value">${esc(item.value)}</div>
+          <small>${esc(item.note)}</small>
+        </div>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无足够数据事实。</div>`;
+    }
+
+    function renderThemes(snapshot) {
+      const themes = snapshot.themeMigration?.topThemes || [];
+      els.themeGrid.innerHTML = themes.map((item) => `
+        <article class="theme-card">
+          <h3>${esc(item.label)}</h3>
+          <small>出现 ${item.count} 次，平均置信度 ${Math.round(item.avgConfidence * 100)}%</small>
+          <div class="theme-meta">
+            <div class="meta-block"><span>涉及公司数</span><strong>${item.companyCount}</strong></div>
+            <div class="meta-block"><span>国内 / 海外</span><strong>${item.domesticCount} / ${item.overseasCount}</strong></div>
+            <div class="meta-block"><span>最近7天重复出现</span><strong>${item.recent7Hits}</strong></div>
+            <div class="meta-block"><span>判断强度</span><strong>${item.avgConfidence >= 0.84 ? "明显转向" : item.avgConfidence >= 0.74 ? "持续收敛" : "继续观察"}</strong></div>
+          </div>
+        </article>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无足够的主题迁移样本。</div>`;
+      els.migrationJudgement.innerHTML = `<strong>迁移判断</strong><div class="migration-note">${esc(snapshot.themeMigration?.migrationJudgement || "当前样本不足，尚未形成可支撑的主题迁移判断。")}</div>`;
+    }
+
+    function renderCompanyPatterns(snapshot) {
+      els.companyTableBody.innerHTML = (snapshot.companyPatterns || []).map((item) => `
+        <tr>
+          <td><div class="company-name">${esc(item.company)}</div></td>
+          <td>${item.count}</td>
+          <td>${esc(item.topEvent)}</td>
+          <td>${esc(item.topTheme)}</td>
+          <td>${Math.round(item.avgConfidence * 100)}%</td>
+          <td>${esc(item.interpretation)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="muted">当前筛选条件下暂无可展示的公司动作模式。</td></tr>`;
+    }
+
+    function renderActions(snapshot) {
+      els.actionBreakdown.innerHTML = (snapshot.actionBreakdown?.actions || []).map((item) => `
+        <div class="action-card">
+          <div class="action-row">
+            <strong>${esc(item.label)}</strong>
+            <span>${item.count} 条</span>
+            <span>${Math.round(item.ratio * 100)}%</span>
+          </div>
+          <div class="action-bar" style="margin-top:10px;"><span style="width:${Math.round(item.ratio * 100)}%;"></span></div>
+        </div>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无动作结构样本。</div>`;
+      els.actionSummary.innerHTML = `<strong>结构总结</strong><div class="action-summary">${esc(snapshot.actionBreakdown?.summary || "当前窗口内暂无足够动作样本。")}</div>`;
+    }
+
+    function renderEvidence(snapshot) {
+      els.evidenceGrid.innerHTML = (snapshot.evidenceCards || []).map((item) => `
+        <article class="evidence-card">
+          <h3>${esc(item.title)}</h3>
+          <small>平均来源置信度 ${Math.round(item.avgConfidence * 100)}%</small>
+          <div class="evidence-meta">
+            <div class="meta-block"><span>来源数量</span><strong>${item.sourceCount}</strong></div>
+            <div class="meta-block"><span>涉及公司数</span><strong>${item.companyCount}</strong></div>
+            <div class="meta-block"><span>国内 / 海外</span><strong>${item.domesticCount} / ${item.overseasCount}</strong></div>
+            <div class="meta-block"><span>近7天同类信号</span><strong>${item.recent7Hits}</strong></div>
+          </div>
+          <div class="sample-list">
+            ${(item.examples || []).slice(0, 3).map((sample) => `<a href="${esc(sample.link)}" target="_blank" rel="noreferrer">${esc(sample.title)}</a>`).join("")}
+          </div>
+        </article>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无证据来源样本。</div>`;
+    }
+
+    function renderRoleAdvice(snapshot) {
+      els.roleGrid.innerHTML = (snapshot.roleAdvice || []).map((item) => `
+        <article class="role-card">
+          <h3>${esc(item.role)}</h3>
+          <div class="role-copy"><strong>关注重点：</strong>${esc(item.focus)}</div>
+          <div class="role-copy"><strong>行动建议：</strong>${esc(item.action)}</div>
+        </article>
+      `).join("") || `<div class="empty-state">当前筛选条件下暂无分角色建议。</div>`;
+    }
+
+    function render() {
+      const snapshot = AIRadar.buildTrendDecisionSnapshot(state.items, getFilters());
+      const refresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      renderRefreshMonitor();
+      renderOverview(snapshot, refresh);
+      renderFacts(snapshot);
+      renderThemes(snapshot);
+      renderCompanyPatterns(snapshot);
+      renderActions(snapshot);
+      renderEvidence(snapshot);
+      renderRoleAdvice(snapshot);
+    }
+
+    function syncWindowChips() {
+      els.windowSwitch.querySelectorAll(".window-chip").forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.window) === state.window);
+      });
+    }
+
+    function setBusy(button, busy, text) {
+      button.disabled = busy;
+      button.textContent = text;
+      button.style.opacity = busy ? ".72" : "1";
+    }
+
+    [els.searchInput, els.regionFilter, els.eventFilter, els.tagFilter].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    els.windowSwitch.addEventListener("click", (event) => {
+      const button = event.target.closest(".window-chip");
+      if (!button) return;
+      state.window = Number(button.dataset.window);
+      syncWindowChips();
+      render();
+    });
+
+    async function runRefresh(trigger) {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      renderRefreshMonitor();
+      setBusy(els.refreshBtn, true, trigger === "auto" ? "自动刷新中..." : "刷新中...");
+      try {
+        const result = await AIRadar.refreshSources();
+        state.items = result.items;
+      } finally {
+        state.refreshing = false;
+        setBusy(els.refreshBtn, false, "刷新来源");
+        render();
+      }
+    }
+
+    els.refreshBtn.addEventListener("click", () => runRefresh("manual"));
+
+    els.autoRefreshToggle.addEventListener("change", () => {
+      state.autoRefresh = els.autoRefreshToggle.checked;
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh", state.autoRefresh ? "1" : "0");
+      renderRefreshMonitor();
+    });
+
+    els.frequencySelect.addEventListener("change", () => {
+      state.frequency = Number(els.frequencySelect.value || 30);
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency", String(state.frequency));
+      renderRefreshMonitor();
+    });
+
+    syncWindowChips();
+    render();
+
+    setInterval(() => {
+      renderRefreshMonitor();
+      const refresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      if (state.autoRefresh && AIRadar.simulateAutoRefresh(refresh, state.frequency, Date.now())) {
+        runRefresh("auto");
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

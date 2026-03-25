@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 行业动态监测平台 - 来源中心</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="source-page">
+  <div class="topbar-wrap">
+    <header class="topbar glass">
+      <div class="brand">
+        <small>Source Governance</small>
+        <strong>AI 行业动态监测平台</strong>
+      </div>
+      <nav class="nav">
+        <a href="./index.html">首页</a>
+        <a href="./trends.html">趋势研判</a>
+        <a href="./api-workbench.html">开发者生态情报台</a>
+        <a class="active" href="./sources.html">来源中心</a>
+      </nav>
+      <div class="actions">
+        <button class="btn-ghost" id="resetBtn" type="button">恢复默认</button>
+        <button class="btn" id="refreshBtn" type="button">刷新来源</button>
+      </div>
+    </header>
+  </div>
+
+  <div class="page-shell">
+    <section class="hero">
+      <article class="hero-panel">
+        <div class="eyebrow">SOURCE GOVERNANCE</div>
+        <h1>来源中心</h1>
+        <p class="hero-copy">优先保留现有页面结构，只增强来源抓取成功率、失败原因诊断和单源测试能力。当前如果仍有较多失败，更大概率不是页面写错，而是来源本身不适合直接抓，尤其是泛官网首页。</p>
+
+        <div class="refresh-monitor">
+          <div class="refresh-head">
+            <div>
+              <h3>刷新机制展示区</h3>
+              <p>支持手动刷新、自动刷新模拟、批量健康检查和缓存回退。这里的重点不是“抓了多少”，而是帮助你判断到底是来源地址问题、抓取策略问题，还是网站反爬 / 超时问题。</p>
+            </div>
+            <span class="status-pill ok" id="refreshStatusPill">已刷新</span>
+          </div>
+          <div class="refresh-grid">
+            <div class="mini-stat">
+              <small>最近刷新时间</small>
+              <strong id="lastRefreshText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>当前刷新状态</small>
+              <strong id="refreshStatusText">-</strong>
+            </div>
+            <div class="mini-stat">
+              <small>刷新频次</small>
+              <strong id="refreshFrequencyText">每 30 分钟检查一次</strong>
+            </div>
+            <div class="mini-stat">
+              <small>下次刷新提示</small>
+              <strong id="nextRefreshText">距下次刷新还有 30:00</strong>
+            </div>
+          </div>
+          <div class="refresh-controls">
+            <label class="toggle">
+              <input id="autoRefreshToggle" type="checkbox" />
+              <span>自动刷新</span>
+            </label>
+            <label class="field inline-field">
+              <span>刷新频次</span>
+              <select id="frequencySelect">
+                <option value="10">每 10 分钟</option>
+                <option value="30" selected>每 30 分钟</option>
+                <option value="60">每 60 分钟</option>
+              </select>
+            </label>
+            <span class="monitor-note" id="refreshFallbackNote">当前为前端演示版的抓取监测界面。若抓取失败，会回退到本地缓存示例数据。</span>
+          </div>
+        </div>
+
+        <div class="hero-metrics" id="sourceMetrics"></div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="section-card">
+        <div class="section-heading">
+          <div>
+            <h2>来源配置 JSON</h2>
+            <p>支持配置 RSS、WEBSITE、BLOG / MEDIA 等来源类型。保存前会校验结构，保存后才执行刷新。</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sourceConfigInput">来源配置</label>
+          <textarea id="sourceConfigInput"></textarea>
+        </div>
+        <div class="panel-actions" style="margin-top:12px;">
+          <button class="btn" id="saveBtn" type="button">保存并刷新</button>
+          <button class="btn-ghost" id="batchHealthBtn" type="button">批量健康检查</button>
+          <span class="note">保存并刷新会先做配置校验；批量健康检查只做可访问性和诊断，不强制抓全文。</span>
+        </div>
+      </article>
+
+      <aside class="section-card">
+        <div class="section-heading">
+          <div>
+            <h2>治理规则</h2>
+            <p>这次优先解决“为什么失败”和“哪些源该换”，不是做大改版。</p>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-card">
+            <strong>优先保留的源</strong>
+            <p style="margin-top:8px;">优先使用 RSS、明确的新闻页、博客列表页。OpenAI、Google、Microsoft 这类 RSS 源通常更稳。</p>
+          </div>
+          <div class="rule-card">
+            <strong>建议降级的源</strong>
+            <p style="margin-top:8px;">像官网首页这类泛入口页，虽然 URL 没错，但通常结构太杂、链接过多、噪声重，失败率和误抓率都高。</p>
+          </div>
+          <div class="rule-card">
+            <strong>健康检查</strong>
+            <p style="margin-top:8px;">会检查 URL 是否可访问、最终跳转地址、状态码、内容类型和响应耗时，并输出 healthy / unstable / failed。</p>
+          </div>
+          <div class="rule-card">
+            <strong>新增字段</strong>
+            <p style="margin-top:8px;">每个来源现在都会记录 final_url、status_code、content_type、response_time_ms、error_type、error_message、last_success_at、fail_count。</p>
+          </div>
+        </div>
+
+        <div class="readme-box">
+          <strong>使用说明</strong>
+          <div class="meta-copy" style="margin-top:8px;">
+            <div>单源测试：点击来源卡片中的“测试该来源”。</div>
+            <div>查看失败原因：看卡片中的失败原因、最终状态码和 error_type，也可以打开浏览器控制台看结构化日志。</div>
+            <div>这轮我已经先把几个明显是官网首页、而不是新闻页的国内源默认关闭，避免它们持续拉低成功率。</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>来源状态列表</h2>
+          <p>优先帮助你判断：是来源网站本身不适合抓、还是抓取策略有问题、还是网站在限流 / 拦截。</p>
+        </div>
+      </div>
+      <div class="source-grid" id="sourceGrid"></div>
+    </section>
+
+    <footer class="page-footer">
+      <div class="footer-card glass">
+        <div class="row">
+          <div class="col-md-5">
+            <div class="footer-logo">AI</div>
+            <p class="footer-copy">AI 行业动态监测平台聚焦来源治理、趋势研判与开发者生态监测，为战略、投研和产品团队提供更可诊断的来源抓取入口。</p>
+          </div>
+          <div class="col-md-3">
+            <h5>联系方式</h5>
+            <ul>
+              <li>+86 755 8234 5678</li>
+              <li>contact@ailaunchradar.com</li>
+              <li>深圳市南山区科技路 88 号</li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>办公信息</h5>
+            <ul>
+              <li>工作时间：周一至周五 09:30 - 18:30</li>
+              <li>服务范围：AI 行业动态监测与来源治理</li>
+              <li>支持内容：来源测试、抓取诊断与缓存回退</li>
+            </ul>
+          </div>
+        </div>
+        <div class="copyright">&copy; 2026 AI 行业动态监测平台. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    const els = {
+      sourceMetrics: document.getElementById("sourceMetrics"),
+      sourceConfigInput: document.getElementById("sourceConfigInput"),
+      sourceGrid: document.getElementById("sourceGrid"),
+      saveBtn: document.getElementById("saveBtn"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      batchHealthBtn: document.getElementById("batchHealthBtn"),
+      refreshStatusPill: document.getElementById("refreshStatusPill"),
+      lastRefreshText: document.getElementById("lastRefreshText"),
+      refreshStatusText: document.getElementById("refreshStatusText"),
+      refreshFrequencyText: document.getElementById("refreshFrequencyText"),
+      nextRefreshText: document.getElementById("nextRefreshText"),
+      autoRefreshToggle: document.getElementById("autoRefreshToggle"),
+      frequencySelect: document.getElementById("frequencySelect"),
+      refreshFallbackNote: document.getElementById("refreshFallbackNote")
+    };
+
+    let sources = AIRadar.loadSources();
+    let statuses = AIRadar.loadStatuses();
+    const state = {
+      refreshing: false,
+      mode: "idle",
+      refreshStatus: "使用缓存",
+      autoRefresh: localStorage.getItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh") === "1",
+      frequency: Number(localStorage.getItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency") || 30)
+    };
+
+    els.autoRefreshToggle.checked = state.autoRefresh;
+    els.frequencySelect.value = String(state.frequency);
+
+    function average(list, getter) {
+      const values = list.map(getter).filter((value) => Number.isFinite(value));
+      return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0;
+    }
+
+    function validateSourcesConfig(parsed) {
+      if (!Array.isArray(parsed) || !parsed.length) {
+        throw new Error("来源配置必须是非空数组。");
+      }
+      parsed.forEach((source, index) => {
+        if (!source || typeof source !== "object") throw new Error(`第 ${index + 1} 条来源不是对象。`);
+        if (!source.id) throw new Error(`第 ${index + 1} 条来源缺少 id。`);
+        if (!source.label) throw new Error(`第 ${index + 1} 条来源缺少 label。`);
+        if (!source.url) throw new Error(`第 ${index + 1} 条来源缺少 url。`);
+        if (!source.type) throw new Error(`第 ${index + 1} 条来源缺少 type。`);
+      });
+    }
+
+    function getRefreshMeta() {
+      const lastRefresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      const successCount = statuses.filter((item) => item.ok).length;
+      const failedCount = statuses.filter((item) => item.health === "failed").length;
+      const unstableCount = statuses.filter((item) => item.health === "unstable").length;
+      if (state.refreshing && state.mode === "refresh") state.refreshStatus = "抓取中";
+      else if (state.refreshing && state.mode === "health") state.refreshStatus = "健康检查中";
+      else if (!lastRefresh) state.refreshStatus = "使用缓存";
+      else if (failedCount && successCount) state.refreshStatus = "部分来源失败";
+      else if (failedCount && !successCount) state.refreshStatus = "使用缓存";
+      else state.refreshStatus = "已刷新";
+      return { lastRefresh, successCount, failedCount, unstableCount };
+    }
+
+    function renderRefreshMonitor() {
+      const meta = getRefreshMeta();
+      const frequencyState = AIRadar.getRefreshFrequencyState(meta.lastRefresh, state.frequency, Date.now());
+      els.lastRefreshText.textContent = meta.lastRefresh ? AIRadar.formatDateTime(meta.lastRefresh) : "尚未刷新，当前使用本地缓存";
+      els.refreshStatusText.textContent = state.refreshStatus;
+      els.refreshStatusPill.textContent = state.refreshStatus;
+      els.refreshStatusPill.className = `status-pill ${state.refreshStatus === "已刷新" ? "ok" : state.refreshStatus === "抓取中" || state.refreshStatus === "健康检查中" ? "warn" : "fail"}`;
+      els.refreshFrequencyText.textContent = frequencyState.label;
+      els.nextRefreshText.textContent = state.autoRefresh ? `距下次刷新还有 ${frequencyState.countdown}` : "自动刷新已关闭";
+      els.refreshFallbackNote.textContent = meta.failedCount
+        ? `当前有 ${meta.failedCount} 个来源失败。更建议优先替换泛官网首页，保留 RSS 或明确新闻页。`
+        : "当前支持手动刷新、自动刷新模拟与缓存回退。";
+    }
+
+    function describeStatus(status) {
+      if (!status) return "尚未测试";
+      return AIRadar.getStatusLabelFromDiagnostic(status);
+    }
+
+    function render() {
+      const enabled = sources.filter((source) => source.enabled !== false);
+      const successCount = statuses.filter((item) => item.ok).length;
+      const failedCount = statuses.filter((item) => item.health === "failed").length;
+      const unstableCount = statuses.filter((item) => item.health === "unstable").length;
+      const avgResponse = average(statuses.filter((item) => Number(item.response_time_ms || 0) > 0), (item) => Number(item.response_time_ms || 0));
+
+      renderRefreshMonitor();
+      els.sourceConfigInput.value = JSON.stringify(sources, null, 2);
+
+      els.sourceMetrics.innerHTML = [
+        { label: "成功来源数", value: successCount, note: "最近一次抓取或检查成功的来源" },
+        { label: "失败来源数", value: failedCount, note: "优先排查地址失效、超时或反爬问题" },
+        { label: "不稳定来源数", value: unstableCount, note: "可访问但响应慢、回退或结构不稳定" },
+        { label: "平均响应时间", value: avgResponse ? `${avgResponse} ms` : "-", note: "用于判断是否存在集中超时或慢源" }
+      ].map((item) => `<div class="metric"><small>${item.label}</small><strong>${item.value}</strong><small>${item.note}</small></div>`).join("");
+
+      els.sourceGrid.innerHTML = sources.map((source) => {
+        const status = statuses.find((item) => item.id === source.id || item.label === source.label);
+        const statusText = describeStatus(status);
+        const statusClass = !status ? "warn" : status.health === "healthy" ? "ok" : status.health === "unstable" ? "warn" : "fail";
+        const responseText = status?.response_time_ms ? `${status.response_time_ms} ms` : "-";
+        const statusCode = status?.status_code || "-";
+        const failReason = status?.error_message || (status?.ok ? "本次抓取成功" : source.diagnosticHint || "尚未执行测试");
+        const lastSuccess = status?.last_success_at ? AIRadar.formatDateTime(status.last_success_at) : "暂无成功记录";
+        const finalUrl = status?.final_url || source.url;
+        const enabledLabel = source.enabled === false ? "已禁用" : "已启用";
+        return `
+          <div class="source-card">
+            <div class="row-top">
+              <div>
+                <strong>${AIRadar.escapeHtml(source.label)}</strong>
+                <span class="meta-copy" style="margin-top:6px;">${AIRadar.escapeHtml(source.company || source.label)} · ${AIRadar.escapeHtml(source.region || "-")} · ${AIRadar.escapeHtml(String(source.type).toUpperCase())}</span>
+              </div>
+              <span class="status-pill ${statusClass}">${AIRadar.escapeHtml(statusText)}</span>
+            </div>
+
+            <div class="chips" style="margin-top:12px;">
+              <span class="tag">优先级 ${source.priority || 60}</span>
+              <span class="tag">${AIRadar.escapeHtml(source.ownerType || "来源")}</span>
+              <span class="tag">${AIRadar.escapeHtml(enabledLabel)}</span>
+            </div>
+
+            ${source.diagnosticHint ? `<div class="summary-callout" style="margin-top:12px;">${AIRadar.escapeHtml(source.diagnosticHint)}</div>` : ""}
+
+            <div class="source-diagnostics">
+              <div class="diag-item"><span>最终状态码</span><strong>${AIRadar.escapeHtml(String(statusCode))}</strong></div>
+              <div class="diag-item"><span>响应耗时</span><strong>${AIRadar.escapeHtml(responseText)}</strong></div>
+              <div class="diag-item"><span>失败原因</span><strong>${AIRadar.escapeHtml(failReason)}</strong></div>
+              <div class="diag-item"><span>最近成功时间</span><strong>${AIRadar.escapeHtml(lastSuccess)}</strong></div>
+            </div>
+
+            <details class="source-url">
+              <summary>查看最终 URL 与诊断详情</summary>
+              <div class="meta-copy" style="margin-top:8px; word-break: break-all;">原始 URL：${AIRadar.escapeHtml(source.url)}</div>
+              <div class="meta-copy" style="margin-top:6px; word-break: break-all;">最终 URL：${AIRadar.escapeHtml(finalUrl)}</div>
+              <div class="meta-copy" style="margin-top:6px;">content-type：${AIRadar.escapeHtml(status?.content_type || "-")}</div>
+              <div class="meta-copy" style="margin-top:6px;">抓取策略：${AIRadar.escapeHtml(status?.fetcher || "-")}</div>
+              <div class="meta-copy" style="margin-top:6px;">error_type：${AIRadar.escapeHtml(status?.error_type || "-")}</div>
+              <div class="meta-copy" style="margin-top:6px;">连续失败次数：${AIRadar.escapeHtml(String(status?.fail_count || 0))}</div>
+            </details>
+
+            <div class="source-actions">
+              <button class="btn-soft source-test-btn" type="button" data-source-id="${AIRadar.escapeHtml(source.id)}">测试该来源</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function refreshAll(trigger) {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      state.mode = "refresh";
+      renderRefreshMonitor();
+      setBusy(els.refreshBtn, true, trigger === "auto" ? "自动刷新中..." : "刷新中...");
+      try {
+        const result = await AIRadar.refreshSources();
+        statuses = result.statuses;
+        sources = AIRadar.loadSources();
+      } finally {
+        state.refreshing = false;
+        state.mode = "idle";
+        setBusy(els.refreshBtn, false, "刷新来源");
+        render();
+      }
+    }
+
+    async function runBatchHealthCheck() {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      state.mode = "health";
+      renderRefreshMonitor();
+      setBusy(els.batchHealthBtn, true, "检查中...");
+      try {
+        const result = await AIRadar.batchHealthCheck();
+        statuses = result.statuses;
+      } finally {
+        state.refreshing = false;
+        state.mode = "idle";
+        setBusy(els.batchHealthBtn, false, "批量健康检查");
+        render();
+      }
+    }
+
+    async function testSingleSource(sourceId) {
+      if (state.refreshing) return;
+      const button = els.sourceGrid.querySelector(`[data-source-id="${CSS.escape(sourceId)}"]`);
+      setBusy(button, true, "测试中...");
+      try {
+        const result = await AIRadar.testSource(sourceId);
+        const others = statuses.filter((item) => (item.id || item.label) !== sourceId);
+        statuses = [...others, result.status];
+      } catch (error) {
+        alert(`测试失败：${error.message}`);
+      } finally {
+        setBusy(button, false, "测试该来源");
+        render();
+      }
+    }
+
+    els.saveBtn.addEventListener("click", async () => {
+      try {
+        const parsed = JSON.parse(els.sourceConfigInput.value);
+        validateSourcesConfig(parsed);
+        sources = parsed;
+        AIRadar.saveSources(sources);
+        await refreshAll("manual");
+      } catch (error) {
+        alert(`保存失败：${error.message}`);
+      }
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      sources = [...AIRadar.defaultSources];
+      AIRadar.saveSources(sources);
+      sources = AIRadar.loadSources();
+      render();
+    });
+
+    els.refreshBtn.addEventListener("click", () => refreshAll("manual"));
+    els.batchHealthBtn.addEventListener("click", runBatchHealthCheck);
+
+    els.sourceGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".source-test-btn");
+      if (!button) return;
+      testSingleSource(button.dataset.sourceId);
+    });
+
+    els.autoRefreshToggle.addEventListener("change", () => {
+      state.autoRefresh = els.autoRefreshToggle.checked;
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiAutoRefresh || "ai-radar-api-auto-refresh", state.autoRefresh ? "1" : "0");
+      renderRefreshMonitor();
+    });
+
+    els.frequencySelect.addEventListener("change", () => {
+      state.frequency = Number(els.frequencySelect.value || 30);
+      localStorage.setItem(AIRadar.STORAGE_KEYS.apiRefreshFrequency || "ai-radar-api-refresh-frequency", String(state.frequency));
+      renderRefreshMonitor();
+    });
+
+    function setBusy(button, busy, text) {
+      if (!button) return;
+      button.disabled = busy;
+      button.textContent = text;
+      button.style.opacity = busy ? ".72" : "1";
+      button.style.cursor = busy ? "wait" : "pointer";
+    }
+
+    render();
+
+    setInterval(() => {
+      renderRefreshMonitor();
+      const refresh = localStorage.getItem(AIRadar.STORAGE_KEYS.refresh);
+      if (state.autoRefresh && AIRadar.simulateAutoRefresh(refresh, state.frequency, Date.now())) {
+        refreshAll("auto");
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
